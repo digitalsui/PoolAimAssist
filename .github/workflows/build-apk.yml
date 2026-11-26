@@ -15,21 +15,22 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
+          sdkmanager --sdk_root="$ANDROID_HOME" \
+            "platforms;android-34" \
+            "build-tools;34.0.0"
 
-      - name: Install Android SDK
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
-
-      - name: Fix Gradle version and SDK path
+      - name: Prepare Gradle
         run: |
           rm -f local.properties
-          sed -i 's/gradle-9.7.1-bin.zip/gradle-8.7-bin.zip/' gradle/wrapper/gradle-wrapper.properties
           chmod +x gradlew
 
       - name: Build APK
